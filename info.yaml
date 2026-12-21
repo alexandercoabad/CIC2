@@ -21,7 +21,7 @@ project:
 pinout:
   # Inputs
   ui[0]: "DIN: 1-bit delta-sigma bitstream"
-  ui[1]: ""
+  ui[1]: "CLKGEN_IN: clock of the clock generator (same clock as clk)"
   ui[2]: ""
   ui[3]: ""
   ui[4]: ""
