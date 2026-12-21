@@ -3,6 +3,7 @@
 // (8 cells non-overlap gap, 8 cells early/late edge, 48 cells comparator clock) and inv_4 -> inv_16 -> inv_16 phase drivers.
 // The RTL simulation uses test/clkgen_sc_sim.v (same ports) instead of this file: iverilog has no cell models.
 /* verilator lint_off UNOPTFLAT */
+/* verilator lint_off PINMISSING */   // the power pins (VPWR, VGND, VPB, VNB) of the hard cells are connected by the flow's power grid, as for every synthesized cell
 module clkgen_sc (
     input wire clk,
     output wire p1a,
