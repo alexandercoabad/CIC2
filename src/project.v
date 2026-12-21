@@ -2,10 +2,17 @@
  * Copyright (c) 2026
  * SPDX-License-Identifier: Apache-2.0
  *
- * CIC2 decimator for a 1-bit delta-sigma bitstream (R = 128, 15-bit word, 10-bit output code).
+ * CIC2 decimator for a 1-bit delta-sigma bitstream (R = 128, 15-bit word, 10-bit output code)
+ * together with the standard-cell clock generator of the 1.8 V modulator (clkgen_sc.v).
  * ui_in[0]    : bitstream input (1 = high), sampled on every rising clock edge
  * uo_out[7:0] : code[7:0]
- * uio_out[1:0]: code[9:8]     uio_out[2]: code_valid (one-clock pulse when `code` has just been updated, fclk/128)
+ * uio_out[1:0]: code[9:8]
+ * uio_out[2]  : p1a   (early sampling phase)      uio_out[3]: p1ab (its complement)
+ * uio_out[4]  : p1    (late sampling phase)       uio_out[5]: p1b  (its complement)
+ * uio_out[6]  : p2    (transfer phase)            uio_out[7]: p2b  (its complement)
+ * uio_oe[7]   : cc    (comparator clock; there is no free output pin left, so it leaves on the uio_oe[7] pin)
+ * code_valid is no longer an output (the 8 phase pins used its pin and the unused ones). The pads of uio[7:2] are not meant to be used on a chip:
+ * these pins are wired inside the tile, not to pads.
  */
 
 `default_nettype none
@@ -23,6 +30,7 @@ module tt_um_cic2_decimator (
 
   wire [9:0] code;
   wire       code_valid;
+  wire       p1a, p1ab, p1, p1b, p2, p2b, cc;
 
   cic_adc_out u_dec (
       .clk       (clk),
@@ -32,11 +40,22 @@ module tt_um_cic2_decimator (
       .code_valid(code_valid)
   );
 
-  assign uo_out  = code[7:0];
-  assign uio_out = {5'b00000, code_valid, code[9:8]};
-  assign uio_oe  = 8'b00000111;   // uio[2:0] are outputs, uio[7:3] are unused inputs
+  clkgen_sc u_clkgen (
+      .clk (clk),
+      .p1a (p1a),
+      .p1ab(p1ab),
+      .p1  (p1),
+      .p1b (p1b),
+      .p2  (p2),
+      .p2b (p2b),
+      .cc  (cc)
+  );
 
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, ui_in[7:1], uio_in, 1'b0};
+  assign uo_out  = code[7:0];
+  assign uio_out = {p2b, p2, p1b, p1, p1ab, p1a, code[9:8]};
+  assign uio_oe  = {cc, 7'b0000011};   // uio[1:0] are outputs; uio_oe[7] carries cc (see above)
+
+  // List all unused signals to prevent warnings
+  wire _unused = &{ena, ui_in[7:1], uio_in, code_valid, 1'b0};
 
 endmodule

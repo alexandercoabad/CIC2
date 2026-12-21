@@ -26,3 +26,10 @@ The cocotb tests in `test/` check the pin mapping, compare every output code wit
 ## External hardware
 
 None for the decimator alone. For a full ADC it needs a delta-sigma modulator driving `ui[0]` from a comparator output. The tile's pins use the IO supply of the board (3.3 V on the Tiny Tapeout demo board; the specification lists 1.71-5.5 V, inputs are not 5 V tolerant), so a 3.3 V comparator output can drive `ui[0]` directly; check the voltage levels of your own board.
+
+## Clock generator (added)
+
+`src/clkgen_sc.v` is the standard-cell two-phase clock generator of the 1.8 V delta-sigma modulator, built from hard `sky130_fd_sc_hd` instances (86 cells: a cross-coupled NOR core, three `dlygate4sd3_1` chains of 8, 8 and 48 cells, `inv_4 -> inv_16 -> inv_16` phase drivers). It is generated from `layout/clkgen_sc/clkgen_sc.py` of the modulator repository by `gen_verilog.py`; do not edit it by hand.
+It runs from the same `clk` pin and adds seven outputs, with these pins: `uio_out[2]` p1a, `uio_out[3]` p1ab, `uio_out[4]` p1, `uio_out[5]` p1b, `uio_out[6]` p2, `uio_out[7]` p2b, `uio_oe[7]` cc. `code_valid` is no longer an output. These pins are wired inside the tile, not to pads.
+The RTL simulation (`make -C test`) uses `test/clkgen_sc_sim.v`, a behavioural model with the same ports; the gate-level test uses the real cells from the hardened netlist.
+After the GDS action, check that the netlist still holds all 86 clock-generator cells (in particular the 64 delay cells, which are buffers that timing repair may remove or resize) and that no extra buffers sit on the phase nets, then extract the edge timing again.

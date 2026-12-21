@@ -13,6 +13,8 @@ ifneq ($(GATES),yes)
 # RTL simulation:
 SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
+# the cell-level clock generator src/clkgen_sc.v needs the sky130 cell models, so the RTL simulation uses a behavioural model with the same ports
+VERILOG_SOURCES += $(PWD)/clkgen_sc_sim.v
 
 else
 

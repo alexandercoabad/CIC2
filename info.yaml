@@ -3,7 +3,7 @@ project:
   title:        "CIC2 decimator for a delta-sigma ADC"
   author:       "Alexander Co Abad"      # TODO: replace
   discord:      "alexandercoabad_25756"
-  description:  "2nd-order CIC decimator (R=128, 15-bit word) turning a 1-bit delta-sigma bitstream into a 10-bit code at fclk/128"
+  description:  "2nd-order CIC decimator (R=128, 15-bit word) turning a 1-bit delta-sigma bitstream into a 10-bit code at fclk/128, plus the standard-cell two-phase clock generator of the modulator"
   language:     "Verilog"
   clock_hz:     1024000       # 1.024 MHz: bitstream clock of the delta-sigma ADC (8 kS/s output)
 
@@ -16,6 +16,7 @@ project:
     - "project.v"
     - "cic2.v"
     - "cic_adc_out.v"
+    - "clkgen_sc.v"
 
 pinout:
   # Inputs
@@ -41,12 +42,12 @@ pinout:
   # Bidirectional pins
   uio[0]: "CODE[8]"
   uio[1]: "CODE[9]"
-  uio[2]: "CODE_VALID: one-clock pulse when CODE has just been updated"
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[2]: "p1a: early sampling phase"
+  uio[3]: "p1ab: complement of p1a"
+  uio[4]: "p1: late sampling phase"
+  uio[5]: "p1b: complement of p1"
+  uio[6]: "p2: transfer phase"
+  uio[7]: "p2b: complement of p2 (cc, the comparator clock, leaves on the uio_oe[7] pin)"
 
 # Do not change!
 yaml_version: 6
